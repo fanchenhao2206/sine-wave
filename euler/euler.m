@@ -104,3 +104,5 @@ ylabel("velocity");
 title("larger timescale");
 
 exportgraphics(fig, "euler-2.png");
+
+%% Backward Euler
