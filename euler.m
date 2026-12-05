@@ -66,11 +66,16 @@ end
 
 % Plot
 fig = figure;
-sgtitle("simulating the differential equation a = -x");
+
+t = tiledlayout(fig, 1, 2);
+t.TileSpacing = 'compact';
+t.Padding = 'compact';
+
+title(t, "simulating the differential equation a = -x");
 
 step = 5;
 
-subplot(1,2,1);
+nexttile;
 scatter(x(1:step:1000), v(1:step:1000), 8, 1:step:1000, ".");
 colormap cool;
 cb = colorbar;
@@ -84,7 +89,7 @@ xlabel("position");
 ylabel("velocity");
 title("small timescale");
 
-subplot(1,2,2);
+nexttile;
 scatter(x(1:step:10000), v(1:step:10000), 8, 1:step:10000, ".");
 colormap cool;
 cb = colorbar;
@@ -97,4 +102,5 @@ ylim([-10, 10]);
 xlabel("position");
 ylabel("velocity");
 title("larger timescale");
+
 exportgraphics(fig, "euler-2.png");
