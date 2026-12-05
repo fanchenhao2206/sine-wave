@@ -24,13 +24,16 @@ end
 
 % Plot
 fig = figure;
-sgtitle("simulating the differential equation a = -x");
-subplot(2,1,1);
+t = tiledlayout(2,1,"TileSpacing","compact","Padding","compact");
+title(t, "simulating the differential equation a = -x");
+
+nexttile;
 plot((1:10000) * T, x(1:10000));
 xlabel("time (s)");
 ylabel("amplitude");
 title("appears to work fine over a small timescale");
-subplot(2,1,2);
+
+nexttile;
 plot((1:N) * T, x);
 xlabel("time (s)");
 ylabel("amplitude");
@@ -67,10 +70,7 @@ end
 % Plot
 fig = figure;
 
-t = tiledlayout(fig, 1, 2);
-t.TileSpacing = 'compact';
-t.Padding = 'compact';
-
+t = tiledlayout(fig, 1, 2, "TileSpacing", "compact", "Padding", "compact");
 title(t, "simulating the differential equation a = -x");
 
 step = 5;
