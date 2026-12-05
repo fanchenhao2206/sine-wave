@@ -1,5 +1,6 @@
-T = 0.001; % timestep in seconds
-N = 10000 * 1000; % simulation duration in samples
+close all;
+T = 0.01; % timestep in seconds
+N = 10000 * 10; % simulation duration in samples
 
 %% Modelling the differential equation a = -x
 % Which turns out to have the general solution, 
@@ -22,7 +23,6 @@ for n = 2:N
 end
 
 % Plot
-close all;
 fig = figure;
 sgtitle("simulating the differential equation a = -x");
 subplot(2,1,1);
@@ -35,7 +35,7 @@ plot((1:N) * T, x);
 xlabel("time (s)");
 ylabel("amplitude");
 title("but numerical instability rears its head over a larger timescale");
-exportgraphics(fig, "euler.png");
+exportgraphics(fig, "euler-1.png");
 
 %% Alternatively...
 % Because, a(n) = -x(n) means a(n-1) = -x(n-1), so that
@@ -59,3 +59,42 @@ for n = 2:N
 	x(n) = x(n-1) + (v(n-1) * T);
 	v(n) = v(n-1) - (x(n-1) * T);
 end
+
+% A cool plot to make, is to realise that even for the general 
+% solution x = A.sin(t + phi), that v = A.cos(t + phi); x and v
+% for arbitrary phi, are in lockstep of 90 degrees phase difference
+
+% Plot
+fig = figure;
+sgtitle("simulating the differential equation a = -x");
+
+step = 5;
+
+subplot(1,2,1);
+scatter(x(1:step:1000), v(1:step:1000), 8, 1:step:1000, ".");
+colormap cool;
+cb = colorbar;
+cb.Label.String = 'Sample';
+box on;
+axis equal;
+grid on;
+xlim([-10, 10]);
+ylim([-10, 10]);
+xlabel("position");
+ylabel("velocity");
+title("small timescale");
+
+subplot(1,2,2);
+scatter(x(1:step:10000), v(1:step:10000), 8, 1:step:10000, ".");
+colormap cool;
+cb = colorbar;
+cb.Label.String = 'Sample';
+box on;
+axis equal;
+grid on;
+xlim([-10, 10]);
+ylim([-10, 10]);
+xlabel("position");
+ylabel("velocity");
+title("larger timescale");
+exportgraphics(fig, "euler-2.png");
