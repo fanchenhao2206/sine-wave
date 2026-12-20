@@ -140,14 +140,13 @@ exportgraphics(fig, "forward-euler-2.png");
 % treat v(n) as the gradient of a line from the previous state x(n-1)
 % to current state x(n). In other words, x(n) and v(n) are heavily 
 % intertwined; v(n) needs to be so, so that x(n-1) + T * v(n) == x(n)
-% in other words, even though we have x(n-1) and v(n-1) already, we
-% can't obtain an explicit formulation for x(n), like we could for 
-% Forward Euler. Instead, we have an implicit equation here, that we 
-% solve with another implicit equation(s) to obtain closed forms for 
-% x(n) and v(n). This is simple Gaussian elimination, pre-computed wrt
-% the system's parameters itself (so, O(1) wrt simulation time), before
-% simulation of N steps, so this is not any slower than the Forward
-% Euler method, Big-O notation wise. 
+% So, even though we have x(n-1) and v(n-1) already, we can't obtain 
+% an explicit formulation for x(n), like we could for Forward Euler.
+% Instead, we have an implicit equation here, that we solve with another
+% implicit equation(s) to obtain closed forms for x(n) and v(n). This is
+% simple Gaussian elimination, pre-computed wrt the system's parameters 
+% itself (so, O(1) wrt simulation time), before simulation of N steps, 
+% so this is not any slower than the Forward Euler method, wrt Big-O. 
 %
 % So, we have x(n-1) + T * v(n) == x(n) and 
 %             v(n-1) + T * a(n) == v(n), but of course a(n) = -x(n)
