@@ -16,6 +16,7 @@ v(1) = 5;
 a(1) = -x(1);
 
 % Simulate
+%
 % This is so self-explanatory that I won't explain. Calculate the 
 % new state x(n) from x(n-1) and v(n-1) where each iteration is a
 % timestep of T seconds. So, it assumes that the derivative dx/dt
@@ -42,7 +43,7 @@ a(1) = -x(1);
 % state. It's calculated in the present, but it represents something to 
 % happen in the future. But of course, there is no way to predict the future;
 % that is why it is only an approximation, and it turns out if left to run
-% its course, the accumulated erorr necessarily will explode to infinity... 
+% its course, the accumulated error necessarily will explode to infinity... 
 for n = 2:N
 	x(n) = x(n-1) + (v(n-1) * T);
 	v(n) = v(n-1) + (a(n-1) * T);
@@ -52,7 +53,7 @@ end
 % Plot
 fig = figure;
 t = tiledlayout(2,1,"TileSpacing","compact","Padding","compact");
-title(t, "simulating the differential equation a = -x");
+title(t, "Forward Euler: simulating the differential equation a = -x");
 
 nexttile;
 plot((1:10000) * T, x(1:10000));
@@ -65,7 +66,7 @@ plot((1:N) * T, x);
 xlabel("time (s)");
 ylabel("amplitude");
 title("but numerical instability rears its head over a larger timescale");
-exportgraphics(fig, "euler-1.png");
+exportgraphics(fig, "forward-euler-1.png");
 
 %% Alternatively...
 % Because, a(n) = -x(n) means a(n-1) = -x(n-1), so that
@@ -98,7 +99,7 @@ end
 fig = figure;
 
 t = tiledlayout(fig, 1, 2, "TileSpacing", "compact", "Padding", "compact");
-title(t, "simulating the differential equation a = -x");
+title(t, "Forward Euler: simulating the differential equation a = -x");
 
 step = 5;
 
@@ -130,20 +131,111 @@ xlabel("position");
 ylabel("velocity");
 title("larger timescale");
 
-exportgraphics(fig, "euler-2.png");
-
-% Clearly, this only works well for very small timesteps; but even then
-% it could be prone to explosion! But how to reduce, make stable?
-%
-% One idea, is to not assume that the derivative will not change over
-% the duration of a timestep; that is the key assumption that drives 
-% the previous method, referred to as Forward Euler. Specifically, it 
-% relies on the idea that over a small enough timestep, the derivative 
-% changes very little, so the estimated state from Forward Euler and the 
-% actual state from solving the differential equation, should produce a
-% small enough error, to be useful enough in a discretised simulation...
+exportgraphics(fig, "forward-euler-2.png");
 
 %% Backward Euler
-% So, we don't assume the derivative will not change over a timestep. 
-% Now what? Well, the idea is to refuse to take that derivative value as
-% is, using it to get the next iteration of state...
+% With Forward Euler, we calculate each state x(n), v(n), treating
+% v(n) as the gradient of a line from x(n) to next state x(n+1). With 
+% Backward Euler, we calculate each state x(n), v(n), and instead 
+% treat v(n) as the gradient of a line from the previous state x(n-1)
+% to current state x(n). In other words, x(n) and v(n) are heavily 
+% intertwined; v(n) needs to be so, so that x(n-1) + T * v(n) == x(n)
+% in other words, even though we have x(n-1) and v(n-1) already, we
+% can't obtain an explicit formulation for x(n), like we could for 
+% Forward Euler. Instead, we have an implicit equation here, that we 
+% solve with another implicit equation(s) to obtain closed forms for 
+% x(n) and v(n). This is simple Gaussian elimination, pre-computed wrt
+% the system's parameters itself (so, O(1) wrt simulation time), before
+% simulation of N steps, so this is not any slower than the Forward
+% Euler method, Big-O notation wise. 
+%
+% So, we have x(n-1) + T * v(n) == x(n) and 
+%             v(n-1) + T * a(n) == v(n), but of course a(n) = -x(n)
+% So, we have v(n-1) - T * x(n) == v(n).
+%
+% Solving these two equations, implicit in the sense that neither 
+% provide an explicit formulation for x(n) or v(n), by themselves:
+%
+%             x(n) == x(n-1) + T * [v(n-1) - T * x(n)]
+% (1 + T^2) * x(n) := x(n-1) + T * v(n-1)
+%             v(n) == v(n-1) - T * [x(n-1) + T * v(n)]
+% (1 + T^2) * v(n) := v(n-1) - T * x(n-1)
+%
+% Which is interesting right, because these are not that different
+% from the Forward Euler formulations; take x(n-1) and increment it
+% by v(n-1) applied to a timestep of T. The modification, is that the
+% resultant prediction, is scaled down by a factor of (1 + T^2), the
+% smaller the timestep, the smaller the scaling down; fair enough!
+% And... That's what makes this system, on the other hand, always 
+% stable! It's poles are inside the unit circle. Of course, it also 
+% means that the sinusoid generated is a decaying one; it will reach
+% and spiral down to zero inevitably.
+
+x = zeros(N,1); % position
+v = zeros(N,1); % change in position
+
+% Initial conditions
+x(1) = 0;
+v(1) = 5;
+
+% Simulate
+for n = 2:N
+	x(n) = (x(n-1) + (v(n-1) * T)) / (1 + T^2);
+	v(n) = (v(n-1) - (x(n-1) * T)) / (1 + T^2);
+end
+
+% Plot
+fig = figure;
+t = tiledlayout(2,1,"TileSpacing","compact","Padding","compact");
+title(t, "Backward Euler: simulating the differential equation a = -x");
+
+nexttile;
+plot((1:10000) * T, x(1:10000));
+xlabel("time (s)");
+ylabel("amplitude");
+title("appears to work fine over a small timescale");
+
+nexttile;
+plot((1:N) * T, x);
+xlabel("time (s)");
+ylabel("amplitude");
+title("but numerical instability rears its head over a larger timescale");
+exportgraphics(fig, "backward-euler-1.png");
+
+% Plot
+fig = figure;
+
+t = tiledlayout(fig, 1, 2, "TileSpacing", "compact", "Padding", "compact");
+title(t, "Backward Euler: simulating the differential equation a = -x");
+
+step = 5;
+
+nexttile;
+scatter(x(1:step:1000), v(1:step:1000), 8, 1:step:1000, ".");
+colormap cool;
+cb = colorbar;
+cb.Label.String = 'Sample';
+box on;
+axis equal;
+grid on;
+xlim([-10, 10]);
+ylim([-10, 10]);
+xlabel("position");
+ylabel("velocity");
+title("small timescale");
+
+nexttile;
+scatter(x(1:step:10000), v(1:step:10000), 8, 1:step:10000, ".");
+colormap cool;
+cb = colorbar;
+cb.Label.String = 'Sample';
+box on;
+axis equal;
+grid on;
+xlim([-10, 10]);
+ylim([-10, 10]);
+xlabel("position");
+ylabel("velocity");
+title("larger timescale");
+
+exportgraphics(fig, "backward-euler-2.png");
