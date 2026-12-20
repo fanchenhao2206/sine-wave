@@ -1,10 +1,12 @@
+%% Notes on "The perfect (sine) wave", ch6 of mit 6.003.f.11 readings
 close all;
 T = 0.01; % timestep in seconds
 N = 10000 * 10; % simulation duration in samples
 
-%% Modelling the differential equation a = -x
-% Which turns out to have the general solution, 
-% x = A.sin(t + phi)
+%% Forward Euler: Modelling the differential equation a = -x
+% Which turns out to have the general solution
+%     x = A.sin(t + phi), 
+% so, ideally expect a perfect sine wave :)
 
 x = zeros(N,1); % position
 v = zeros(N,1); % change in position
@@ -68,7 +70,7 @@ ylabel("amplitude");
 title("but numerical instability rears its head over a larger timescale");
 exportgraphics(fig, "forward-euler-1.png");
 
-%% Alternatively...
+%% Forward Euler: Alternatively...
 % Because, a(n) = -x(n) means a(n-1) = -x(n-1), so that
 % v(n) = v(n-1) + (a(n-1) * T) = v(n-1) - (x(n-1) * T)
 %
@@ -238,3 +240,28 @@ ylabel("velocity");
 title("larger timescale");
 
 exportgraphics(fig, "backward-euler-2.png");
+
+%% Trapezoidal Rule
+% The Trapezoidal Rule, is an effective way of approximating 
+% definite integrals. Somehow it can also be used to approximate
+% the next states of differential equation systems? Well... it's 
+% the idea that is useful. Specifically, the sense that if the
+% upper rectangle f(b) * dt is too big of an estimate, and the 
+% lower rectangle f(a) * dt is too small of an estimate, then 
+% just take the average of the two: 1/2 * |(f(b)-f(a)| * dt gives
+% the upper triangle of the trapezoid, and min(f(a),f(b)) * dt 
+% gives the lower rectangle of the trapezoid. The sum is:
+%
+%   1/2 * |(f(b)-f(a)| * dt + min(f(a),f(b)) * dt
+% = 1/2 * (f(b)-f(a)) * dt + f(a) * dt, if f(a) <= f(b),
+% = 1/2 * (f(b)+f(a)) * dt, or
+% = 1/2 * (f(a)-f(b)) * dt + f(b) * dt, if f(a) > f(b),
+% = 1/2 * (f(a)+f(b)) * dt === 1/2 * (f(b)+f(a)) * dt, so
+%
+% => 1/2 * (f(a)+f(b)) * dt
+%
+% For approximating the next step of the differential equation, 
+% it's the same idea; Forward Euler is too big of an estimate, 
+% Backward Euler is too small of an estimate, so we take the 
+% average of the two. TODO
+%
