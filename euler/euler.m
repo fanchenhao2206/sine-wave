@@ -263,7 +263,28 @@ exportgraphics(fig, "backward-euler-2.png");
 % For approximating the next step of the differential equation, 
 % it's the same idea; Forward Euler is too big of an estimate, 
 % Backward Euler is too small of an estimate, so we take the 
-% average of the two. TODO
+% average of the two. Specifically, from Forward Euler we have
+%
+% x(n) = x(n-1) + T * v(n-1)
+% 
+% obtaining an explicit formula for x(n) in terms of previous 
+% states x(n-1) and v(n-1). And from Backward Euler we have
+%
+% x(n) = x(n-1) + T * v(n)
+%
+% obtaining an implicit formula for x(n), where v(n) depends 
+% on x(n), so this must be solved --- with other implicit formula
+% that define the system --- to obtain a closed form for x(n).
+% Forward Euler is too aggressive, Backward Euler is too stable;
+% Why not take the average? An idea, from the Trapezoidal rule.
+%
+% x(n) = x(n-1) + (T/2) * (v(n) + v(n-1))
+% v(n) = v(n-1) - (T/2) * (x(n) + x(n-1))
+%
+% which of course, is still an implicit formula for x(n) and v(n),
+% but solving it is just another Gaussian elimination; not scary,
+% and once have obtained the closed forms, see that it simulates
+% the differential equations most accurately!!
 
 x = zeros(N,1); % position
 v = zeros(N,1); % change in position
