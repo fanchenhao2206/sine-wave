@@ -61,17 +61,17 @@ nexttile;
 plot((1:10000) * T, x(1:10000));
 xlabel("time (s)");
 ylabel("amplitude");
-title("appears to work fine over a small timescale");
+title("small timescale");
 
 nexttile;
 plot((1:N) * T, x);
 xlabel("time (s)");
 ylabel("amplitude");
-title("but numerical instability rears its head over a larger timescale");
+title("larger timescale");
 exportgraphics(fig, "forward-euler-1.png");
 
 %% Forward Euler: Alternatively...
-% Because, a(n) = -x(n) means a(n-1) = -x(n-1), so that
+% a(n) = -x(n) means a(n-1) = -x(n-1), so that
 % v(n) = v(n-1) + (a(n-1) * T) = v(n-1) - (x(n-1) * T)
 %
 % This actually gives more intuition: x follows v blindly,
@@ -194,13 +194,13 @@ nexttile;
 plot((1:10000) * T, x(1:10000));
 xlabel("time (s)");
 ylabel("amplitude");
-title("appears to work fine over a small timescale");
+title("small timescale");
 
 nexttile;
 plot((1:N) * T, x);
 xlabel("time (s)");
 ylabel("amplitude");
-title("but numerical instability rears its head over a larger timescale");
+title("larger timescale");
 exportgraphics(fig, "backward-euler-1.png");
 
 % Plot
@@ -264,4 +264,72 @@ exportgraphics(fig, "backward-euler-2.png");
 % it's the same idea; Forward Euler is too big of an estimate, 
 % Backward Euler is too small of an estimate, so we take the 
 % average of the two. TODO
-%
+
+x = zeros(N,1); % position
+v = zeros(N,1); % change in position
+
+% Initial conditions
+x(1) = 0;
+v(1) = 5;
+
+% Simulate
+for n = 2:N
+	x(n) = ((1-(T^2/4))*x(n-1) + T*v(n-1)) / (1+(T^2/4));
+	v(n) = ((1-(T^2/4))*v(n-1) - T*x(n-1)) / (1+(T^2/4));
+end
+
+% Plot
+fig = figure;
+t = tiledlayout(2,1,"TileSpacing","compact","Padding","compact");
+title(t, "Trapezoidal Rule: simulating the differential equation a = -x");
+
+nexttile;
+plot((1:10000) * T, x(1:10000));
+xlabel("time (s)");
+ylabel("amplitude");
+title("small timescale");
+
+nexttile;
+plot((1:N) * T, x);
+xlabel("time (s)");
+ylabel("amplitude");
+title("larger timescale");
+exportgraphics(fig, "trapezoidal-1.png");
+
+% Plot
+fig = figure;
+
+t = tiledlayout(fig, 1, 2, "TileSpacing", "compact", "Padding", "compact");
+title(t, "Trapezoidal Rule: simulating the differential equation a = -x");
+
+step = 5;
+
+nexttile;
+scatter(x(1:step:1000), v(1:step:1000), 8, 1:step:1000, ".");
+colormap cool;
+cb = colorbar;
+cb.Label.String = 'Sample';
+box on;
+axis equal;
+grid on;
+xlim([-10, 10]);
+ylim([-10, 10]);
+xlabel("position");
+ylabel("velocity");
+title("small timescale");
+
+nexttile;
+scatter(x(1:step:10000), v(1:step:10000), 8, 1:step:10000, ".");
+colormap cool;
+cb = colorbar;
+cb.Label.String = 'Sample';
+box on;
+axis equal;
+grid on;
+xlim([-10, 10]);
+ylim([-10, 10]);
+xlabel("position");
+ylabel("velocity");
+title("larger timescale");
+
+exportgraphics(fig, "trapezoidal-2.png");
